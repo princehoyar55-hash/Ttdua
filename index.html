@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dua TikTok Video Downloader</title>
+    
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #0f0c20 0%, #15102a 50%, #060409 100%);
+            min-height: 100vh;
+        }
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+        }
+        .glass-popup {
+            background: rgba(15, 10, 25, 0.85);
+            backdrop-filter: blur(30px);
+            -webkit-backdrop-filter: blur(30px);
+            border: 1px solid rgba(244, 63, 94, 0.2);
+            box-shadow: 0 0 40px rgba(244, 63, 94, 0.2);
+        }
+        .neon-text-pink {
+            text-shadow: 0 0 10px rgba(244, 63, 94, 0.6);
+        }
+        .neon-glow-btn {
+            background: linear-gradient(90deg, #ff416c, #ff4b2b);
+            box-shadow: 0 4px 20px rgba(255, 75, 43, 0.4);
+            transition: all 0.3s ease;
+        }
+        .neon-glow-btn:hover {
+            box-shadow: 0 6px 30px rgba(255, 75, 43, 0.7);
+            transform: translateY(-2px);
+        }
+        .whatsapp-3d {
+            animation: float3d 3s ease-in-out infinite;
+            filter: drop-shadow(0 10px 15px rgba(37, 211, 102, 0.4));
+        }
+        @keyframes float3d {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+    </style>
+</head>
+<body class="flex flex-col items-center justify-between p-4 relative min-h-screen">
+
+    <div class="absolute top-10 left-10 w-72 h-72 bg-pink-600 rounded-full filter blur-[120px] opacity-20 pointer-events-none"></div>
+    <div class="absolute bottom-10 right-10 w-80 h-80 bg-purple-600 rounded-full filter blur-[120px] opacity-20 pointer-events-none"></div>
+
+    <main class="w-full max-w-lg my-auto z-10">
+        <div class="text-center mb-8">
+            <h1 class="text-3xl md:text-4xl font-bold text-white tracking-wide">
+                Dua <span class="text-rose-500 neon-text-pink">DOWNLOADER</span>
+            </h1>
+            <p class="text-gray-400 text-xs mt-2 uppercase tracking-widest">Premium High-Speed Downloader</p>
+        </div>
+
+        <div class="glass-panel rounded-3xl p-6 md:p-8 w-full">
+            <div class="space-y-4">
+                <label class="block text-gray-300 text-sm font-medium pl-1">Paste TikTok Video Link:</label>
+                <div class="relative flex items-center">
+                    <i class="fa-brands fa-tiktok absolute left-4 text-gray-400 text-lg"></i>
+                    <input type="text" id="tiktokUrl" placeholder="https://www.tiktok.com/..." 
+                        class="w-full bg-black/40 border border-white/10 rounded-2xl py-4 pl-12 pr-4 text-white placeholder-gray-500 focus:outline-none focus:border-rose-500 transition-all text-sm">
+                </div>
+                
+                <button onclick="processDownload()" id="downloadBtn" class="w-full neon-glow-btn text-white font-semibold py-4 rounded-2xl flex items-center justify-center gap-2 cursor-pointer text-lg tracking-wide">
+                    <i class="fa-solid fa-cloud-arrow-down"></i> Download
+                </button>
+            </div>
+
+            <div id="loader" class="hidden flex-col items-center justify-center my-8 space-y-3">
+                <div class="w-12 h-12 border-4 border-rose-500/30 border-t-rose-500 rounded-full animate-spin"></div>
+                <p class="text-rose-400 text-sm animate-pulse">Fetching high-speed server links...</p>
+            </div>
+
+            <div id="resultBox" class="hidden mt-8 pt-6 border-t border-white/10 space-y-5">
+                <div class="relative rounded-2xl overflow-hidden border border-white/10 bg-black/30 aspect-video flex items-center justify-center">
+                    <video id="videoPreview" controls class="w-full h-full object-cover"></video>
+                </div>
+                
+                <div class="space-y-3">
+                    <p id="videoTitle" class="text-gray-200 text-sm font-light line-clamp-2 px-1 text-center"></p>
+                    <button onclick="triggerDirectDownload()" id="saveButton"
+                       class="w-full bg-emerald-500 hover:bg-emerald-600 shadow-lg shadow-emerald-500/20 text-white font-semibold py-4 rounded-2xl flex items-center justify-center gap-2 transition-all cursor-pointer">
+                        <i class="fa-solid fa-file-arrow-down"></i> Save to Device Storage
+                    </button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div id="welcomePopup" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm opacity-0 transition-opacity duration-300">
+        <div class="glass-popup rounded-3xl p-8 max-w-sm w-full text-center relative">
+            <button onclick="closePopup()" class="absolute top-4 right-4 text-gray-400 hover:text-rose-500 w-8 h-8 rounded-full bg-white/5 flex items-center justify-center cursor-pointer">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <div class="w-16 h-16 mx-auto mb-4 rounded-full bg-rose-500/10 flex items-center justify-center border border-rose-500/30">
+                <i class="fa-solid fa-heart text-rose-500 text-2xl animate-pulse"></i>
+            </div>
+            <h2 class="text-2xl font-bold text-white mb-2">Welcome</h2>
+            <h3 class="text-xl font-semibold text-rose-400 neon-text-pink mb-4">Dua Video Downloader</h3>
+            <p class="text-gray-300 text-sm mb-6">Connect with us on WhatsApp or close this to start downloading!</p>
+            
+            <div class="mb-4">
+                <a href="https://wa.me/923001380156?text=Hello%20Prince%20Develper%20Admin" target="_blank" 
+                   class="inline-block whatsapp-3d bg-[#25D366] text-white p-5 rounded-2xl text-4xl shadow-xl">
+                    <i class="fa-brands fa-whatsapp"></i>
+                </a>
+                <span class="block text-xs text-gray-400 mt-2">Tap logo to redirect</span>
+            </div>
+            
+            <button onclick="closePopup()" class="w-full mt-4 bg-white/10 text-white font-medium py-3 rounded-xl cursor-pointer">Get Started</button>
+        </div>
+    </div>
+
+    <footer class="w-full text-center py-4 z-10">
+        <p class="text-xs text-gray-500">Powered By <span class="text-rose-400 font-semibold uppercase tracking-normal">Prince Developer</span></p>
+    </footer>
+
+    <script>
+        let GlobalDownloadUrl = "";
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const popup = document.getElementById('welcomePopup');
+            popup.classList.remove('opacity-0');
+        });
+
+        function closePopup() {
+            document.getElementById('welcomePopup').style.display = 'none';
+        }
+
+        async function processDownload() {
+            const urlInput = document.getElementById('tiktokUrl').value.trim();
+            const loader = document.getElementById('loader');
+            const resultBox = document.getElementById('resultBox');
+            const downloadBtn = document.getElementById('downloadBtn');
+            const videoPreview = document.getElementById('videoPreview');
+            const videoTitle = document.getElementById('videoTitle');
+
+            if (!urlInput) {
+                alert('Please paste a TikTok link first!');
+                return;
+            }
+
+            loader.classList.remove('hidden');
+            resultBox.classList.add('hidden');
+            downloadBtn.disabled = true;
+            downloadBtn.style.opacity = '0.6';
+
+            try {
+                // Fetching via optimized low-latency public endpoint
+                const apiEndpoint = `https://www.tikwm.com/api/?url=${encodeURIComponent(urlInput)}`;
+                const response = await fetch(apiEndpoint);
+                const result = await response.json();
+
+                if (result.code === 0 && result.data) {
+                    const videoData = result.data;
+                    
+                    videoTitle.innerText = videoData.title || "TikTok Video Without Watermark";
+                    videoPreview.src = videoData.play;
+                    
+                    // Storing download server link globally
+                    GlobalDownloadUrl = videoData.play;
+
+                    loader.classList.add('hidden');
+                    resultBox.classList.remove('hidden');
+                    resultBox.scrollIntoView({ behavior: 'smooth' });
+                } else {
+                    alert('Could not retrieve video stream. Ensure link is public.');
+                    loader.classList.add('hidden');
+                }
+            } catch (error) {
+                console.error("API Error: ", error);
+                alert('Connection issue or server timeout.');
+                loader.classList.add('hidden');
+            } finally {
+                downloadBtn.disabled = false;
+                downloadBtn.style.opacity = '1';
+            }
+        }
+
+        // Real-Time Direct Force Storage Trigger
+        async function triggerDirectDownload() {
+            if (!GlobalDownloadUrl) return;
+            
+            const saveBtn = document.getElementById('saveButton');
+            const originalHTML = saveBtn.innerHTML;
+            
+            saveBtn.innerHTML = `<i class="fa-solid fa-spinner animate-spin"></i> Saving to Storage...`;
+            saveBtn.disabled = true;
+
+            try {
+                // Fetching video stream as blob to bypass browser standard preview behavior
+                const response = await fetch(GlobalDownloadUrl);
+                const blob = await response.blob();
+                const blobUrl = window.URL.createObjectURL(blob);
+                
+                // Virtual anchor deployment for automated hardware storage write
+                const anchor = document.createElement('a');
+                anchor.style.display = 'none';
+                anchor.href = blobUrl;
+                anchor.download = `Prince_Develper_${Date.now()}.mp4`;
+                
+                document.body.appendChild(anchor);
+                anchor.click();
+                
+                // Cleanup cycle
+                document.body.removeChild(anchor);
+                window.URL.revokeObjectURL(blobUrl);
+            } catch (e) {
+                // Fallback action if client browser blocks cross-origin blob creation
+                window.open(GlobalDownloadUrl, '_blank');
+            } finally {
+                saveBtn.innerHTML = originalHTML;
+                saveBtn.disabled = false;
+            }
+        }
+    </script>
+</body>
+</html>
